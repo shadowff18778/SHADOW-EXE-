@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHADOW exe - Interface Liquide Glass iOS 26</title>
+    <!-- Chargement de Tailwind CSS pour la réactivité et les utilitaires -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuration de la police Inter et des couleurs personnalisées Tailwind */
+        :root {
+            --color-glass-dark: rgba(20, 20, 30, 0.7); /* Fond de carte sombre et transparent */
+            --color-glass-border: rgba(255, 255, 255, 0.1); /* Bordure de verre légère */
+            --color-liquid-blue: #1C65FF; /* Bleu primaire iOS */
+            --color-liquid-purple: #9747FF; /* Violet secondaire */
+            --color-liquid-red: #FF4769; /* Nouveau Rouge pour le titre */
+            --color-liquid-success: #34D399; /* Vert pour succès */
+            --color-liquid-error: #F87171; /* Rouge pour erreur */
+        }
+
+        /* Configuration Tailwind personnalisée */
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'liquid-blue': 'var(--color-liquid-blue)',
+                        'liquid-purple': 'var(--color-liquid-purple)',
+                        'liquid-red': 'var(--color-liquid-red)',
+                        'liquid-success': 'var(--color-liquid-success)',
+                        'liquid-error': 'var(--color-liquid-error)',
+                    }
+                }
+            }
+        }
+
+        /* ------------------------------------- */
+        /* EFFETS SPÉCIAUX (Glass, Liquide, etc.) */
+        /* ------------------------------------- */
+
+        /* CORRECTION: Masquer la LIGNE de défilement sans bloquer le défilement */
+        body {
+            /* Fallback/standard pour cacher la barre de défilement visuelle */
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            overflow-y: auto; /* Permet le défilement SANS afficher la ligne si le contenu déborde */
+        }
+        /* Cacher la barre de défilement visuelle pour Chrome, Safari et Opera */
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+
+        /* 1. Animation du Fond (simule le liquide/dynamique) */
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #E0E0E0;
+            background: linear-gradient(-45deg, #100f1c, #1a1a2e, #0f0a1d, #1a1a36);
+            background-size: 400% 400%;
+            animation: gradient-shift 20s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Padding ajusté pour une meilleure respiration sur mobile */
+            padding: 0.5rem; 
+        }
+
+        /* 2. Style Glassmorphism Avancé (Le "Liquide Glass") */
+        .glass-card {
+            background-color: var(--color-glass-dark);
+            border: 1px solid var(--color-glass-border);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: translateZ(0); /* Astuce pour fluidité 3D */
+            will-change: transform, box-shadow; /* Optimisation de la performance */
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 16px 64px 0 rgba(28, 101, 255, 0.4);
+            transform: scale(1.01) translateY(-5px);
+        }
+
+        /* 3. La Barre de Recherche SPÉCIALE (Effet de Néon Liquide) */
+        #search-input-container {
+            position: relative;
+            z-index: 10;
+        }
+        #search-input {
+            /* ANIMATION PREMIUM : suppression du scale, focus sur le lift et la fluidité */
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.15); 
+            font-size: 1.1rem;
+            padding-left: 3.5rem;
+            padding-right: 3.5rem;
+            border: 2px solid transparent;
+        }
+        
+        /* Pseudo-élément pour l'effet de lumière/glowing (La "traînée" originale) */
+        .neon-effect {
+            content: '';
+            position: absolute;
+            inset: -4px; /* Étend le glow un peu plus loin */
+            background: conic-gradient(from 180deg at 50% 50%, var(--color-liquid-blue) 0deg, var(--color-liquid-purple) 90deg, var(--color-liquid-blue) 180deg, var(--color-liquid-purple) 270deg, var(--color-liquid-blue) 360deg);
+            border-radius: 1.5rem;
+            filter: blur(25px); /* Un flou plus grand pour l'effet de base */
+            opacity: 0;
+            /* Transition plus agressive pour un "pop" rapide */
+            transition: opacity 0.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Activation de l'effet de Néon au focus (plus nette et sans le gros scale) */
+        #search-input:focus {
+            background-color: rgba(255, 255, 255, 0.15); 
+            border-color: var(--color-liquid-blue);
+            transform: translateY(-2px); /* Léger lift seulement */
+            /* Nouveau : Ajout d'une ombre interne subtile au focus pour la profondeur */
+            box-shadow: inset 0 0 10px rgba(28, 101, 255, 0.5); 
+        }
+
+        #search-input:focus + .search-icon {
+             color: var(--color-liquid-blue);
+        }
+        
+        /* Activation de l'effet Néon du conteneur parent */
+        #search-input-container:focus-within .neon-effect { 
+            opacity: 1;
+            /* Pulsation plus contrôlée */
+            animation: pulse-neon 2s infinite alternate; 
+        }
+
+        @keyframes pulse-neon {
+            0% { filter: blur(15px); opacity: 0.8; }
+            100% { filter: blur(35px); opacity: 1; }
+        }
+
+        /* Icône de recherche (positionnée à gauche) */
+        .search-icon {
+            position: absolute;
+            left: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #A0AEC0;
+            transition: color 0.3s;
+            pointer-events: none;
+        }
+        
+        /* Ajustement Responsive des Tailles de Titre */
+        @media (min-width: 640px) { /* sm */
+            .title-shadow {
+                font-size: 7rem; 
+            }
+            .title-exe {
+                font-size: 2.5rem;
+                margin-bottom: 0.5rem;
+            }
+        }
+        @media (min-width: 1280px) { /* xl (Pour les grands écrans PC) */
+             .title-shadow {
+                font-size: 8.5rem; /* Encore plus grand pour PC */
+            }
+            .title-exe {
+                font-size: 3rem;
+                margin-bottom: 0.8rem;
+            }
+        }
+
+        /* ------------------------------------- */
+        /* STYLING SPECIAL POUR LE TITRE SHADOW exe */
+        /* ------------------------------------- */
+
+        /* Animation discrète pour le texte 'exe' */
+        @keyframes exe-pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.9;
+                text-shadow: 0 0 8px rgba(151, 71, 255, 0.5);
+            }
+            50% {
+                transform: scale(1.03);
+                opacity: 1;
+                /* Changement de couleur d'ombre subtil au milieu du cycle */
+                text-shadow: 0 0 15px rgba(255, 71, 105, 0.8); 
+            }
+        }
+
+        .title-container {
+            display: flex;
+            align-items: flex-end; /* Aligner exe en bas */
+            justify-content: center;
+            line-height: 1; /* Supprimer l'espace de ligne superflu */
+        }
+
+        .title-shadow {
+            font-size: 4rem; /* Taille de base pour SHADOW (Mobile) */
+            font-weight: 900;
+            letter-spacing: -2px;
+            background-clip: text;
+            text-shadow: 0 0 10px rgba(255, 71, 105, 0.5); /* Ombre rouge subtile */
+            background-image: linear-gradient(90deg, var(--color-liquid-red) 0%, var(--color-liquid-purple) 50%, var(--color-liquid-blue) 100%);
+            -webkit-text-fill-color: transparent;
+            -webkit-background-clip: text;
+        }
+
+        .title-exe {
+            font-size: 1.8rem; /* Taille plus petite pour exe (Mobile) */
+            font-weight: 900;
+            margin-bottom: 0.3rem; /* Ajustement vertical pour coller SHADOW */
+            margin-left: 0.5rem;
+            background-clip: text;
+            background-image: linear-gradient(45deg, var(--color-liquid-purple), var(--color-liquid-red));
+            -webkit-text-fill-color: transparent;
+            -webkit-background-clip: text;
+            
+            /* Application de l'animation */
+            animation: exe-pulse 4s infinite ease-in-out; 
+            will-change: transform, opacity, text-shadow; /* Optimisation */
+        }
+
+        /* Conteneur du Lecteur Vidéo (Hidden par défaut) */
+        #video-player-container {
+            display: none;
+            position: relative;
+            padding-bottom: 56.25%; /* Ratio 16:9 pour le lecteur vidéo */
+            height: 0;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 0 50px rgba(28, 101, 255, 0.5); /* Ombre liquide bleue pour le lecteur */
+        }
+        #video-player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 2rem;
+            object-fit: contain; /* S'assure que la vidéo est bien ajustée */
+        }
+        
+        /* Message Box de Notification (Erreur/Succès) */
+        .message-box {
+            padding: 0.75rem 1.5rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .message-success {
+            background-color: rgba(52, 211, 153, 0.2); /* Vert transparent */
+            border: 1px solid var(--color-liquid-success);
+            color: var(--color-liquid-success);
+        }
+        .message-error {
+            background-color: rgba(248, 113, 113, 0.2); /* Rouge transparent */
+            border: 1px solid var(--color-liquid-error);
+            color: var(--color-liquid-error);
+        }
+
+        /* Indicateur de Chargement Stylé (Liquid Pulse) */
+        #loading-indicator {
+            display: none;
+            height: 5px;
+            overflow: hidden;
+            border-radius: 9999px; /* Pill shape */
+            margin-top: 1rem;
+        }
+
+        .pulse-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, var(--color-liquid-blue) 50%, transparent 100%);
+            background-size: 200% 100%;
+            animation: pulse-move 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes pulse-move {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Bouton X de la barre de recherche */
+        #clear-search-button {
+            transition: opacity 0.3s ease, background-color 0.2s; /* Fluidité améliorée */
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- ADAPTATION MAXIMALE : Le conteneur s'étire désormais jusqu'à 8XL sur les très grands écrans (pour l'effet PC) -->
+    <main class="w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[1200px] p-2 md:p-8">
+        <!-- Conteneur principal Glass-Card -->
+        <div class="glass-card rounded-[3rem] p-6 sm:p-10 transition-all duration-500">
+
+            <!-- En-tête SHADOW exe -->
+            <header class="text-center mb-10">
+                <div class="title-container mb-2">
+                    <span class="title-shadow">SHADOW</span>
+                    <span class="title-exe">exe</span>
+                </div>
+            </header>
+
+            <!-- ------------------------------------- -->
+            <!-- 1. LA BARRE DE RECHERCHE SPÉCIALE -->
+            <!-- ------------------------------------- -->
+            <div id="search-input-container" class="mb-4">
+                <form id="search-form" onsubmit="searchAndPlayVideo(event)">
+                    <div class="relative">
+                        <!-- L'effet Néon est un div séparé pour l'animation facile -->
+                        <div class="neon-effect absolute inset-0 rounded-[1.5rem] pointer-events-none"></div>
+
+                        <input type="text" id="search-input"
+                               placeholder="Entrez le lien complet ou le chemin relatif (ex: Arrow/S01/...)"
+                               class="w-full rounded-3xl py-4 px-6 bg-gray-800/50 text-white placeholder-gray-400 focus:outline-none focus:ring-4 focus:ring-liquid-blue/30 focus:shadow-xl focus:shadow-liquid-blue/20">
+
+                        <!-- Icône SVG pour le style iOS/Apple (à gauche) -->
+                        <svg class="search-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+
+                        <!-- NOUVEAU: Bouton pour effacer la recherche (à droite) -->
+                        <button type="button" id="clear-search-button" 
+                                class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-opacity duration-300 p-2 rounded-full bg-transparent hover:bg-gray-700/50" 
+                                style="opacity: 0; pointer-events: none; z-index: 20;" 
+                                onclick="clearSearchInput(event, 'Bouton X')">
+                            <!-- Icône X -->
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+
+                    </div>
+                </form>
+                <!-- Indicateur de Chargement -->
+                <div id="loading-indicator">
+                    <div class="pulse-bar"></div>
+                </div>
+                <!-- Zone de message pour les notifications -->
+                <div id="video-message-box" class="message-box" style="display: none;"></div>
+            </div>
+
+            <!-- ------------------------------------- -->
+            <!-- 2. LECTEUR VIDÉO SÉCURISÉ -->
+            <!-- ------------------------------------- -->
+            <div id="video-player-container">
+                <!-- Ajout de controlsList="nodownload" pour bloquer le bouton de téléchargement natif -->
+                <video id="video-player" controls preload="auto" controlsList="nodownload"></video>
+            </div>
+            <!-- ------------------------------------- -->
+            <!-- 3. CARTES D'APPLICATION FLUIDES -->
+            <!-- ------------------------------------- -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                
+                <!-- Carte 1 : PIRATAGE DE BASE DE DONNÉES (Inchagénée) -->
+                <div class="glass-card rounded-3xl p-6 text-center hover:scale-[1.03] transition-transform duration-300 cursor-pointer">
+                    <!-- Icône (laissant l'icône de connexion/transfert) -->
+                    <svg class="w-12 h-12 mx-auto mb-3 text-liquid-red" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10m0 0h16m-4 0l-4 4m4-4l-4-4"></path>
+                    </svg>
+                    <!-- Titre mis à jour -->
+                    <h3 class="text-xl font-semibold mb-1">Piratage de Base de Données</h3>
+                    <!-- Description mise à jour -->
+                    <p class="text-sm text-gray-400">Accès illimité à tous les serveurs du dark-web.</p>
+                </div>
+
+                <!-- Carte 2 : RAPIDITÉ EXTRÊME (MODIFIÉ : 2K/90FPS) -->
+                <div class="glass-card rounded-3xl p-6 text-center hover:scale-[1.03] transition-transform duration-300 cursor-pointer">
+                    <!-- Icône (laissant l'icône de foudre/vitesse) -->
+                    <svg class="w-12 h-12 mx-auto mb-3 text-liquid-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <!-- Titre mis à jour -->
+                    <h3 class="text-xl font-semibold mb-1">Rapidité Extrême (HD+)</h3>
+                    <!-- Description mise à jour -->
+                    <p class="text-sm text-gray-400">Stream 2K sans latence, 90 FPS constant.</p>
+                </div>
+
+                <!-- Carte 3 : SÉCURITÉ EXTRÊME (MODIFIÉ) -->
+                <div class="glass-card rounded-3xl p-6 text-center hover:scale-[1.03] transition-transform duration-300 cursor-pointer">
+                    <!-- Icône : Changement pour une icône de cadenas/sécurité -->
+                    <svg class="w-12 h-12 mx-auto mb-3 text-liquid-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                    <!-- Titre mis à jour -->
+                    <h3 class="text-xl font-semibold mb-1">Sécurité Extrême</h3>
+                    <!-- Description mise à jour -->
+                    <p class="text-sm text-gray-400">Protocole de chiffrement quantique indétectable.</p>
+                </div>
+            </section>
+
+            <!-- ------------------------------------- -->
+            <!-- 4. PIED DE PAGE FLUIDE -->
+            <!-- ------------------------------------- -->
+            <footer class="mt-10 text-center pt-8 border-t border-white/10 opacity-60 text-sm">
+                <p>&copy; 2025 SHADOW exe. Interface Design Liquide Glass (Concept).</p>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // DOM Elements
+        const searchInput = document.getElementById('search-input');
+        const searchForm = document.getElementById('search-form');
+        const container = document.querySelector('.glass-card');
+        const videoPlayerContainer = document.getElementById('video-player-container');
+        const videoPlayer = document.getElementById('video-player');
+        const messageBox = document.getElementById('video-message-box');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const clearSearchButton = document.getElementById('clear-search-button'); 
+
+        // Les domaines "secrets" en local comme demandé.
+        const DOMAINES_SECRETS = [
+            "https://cinefries.xyz/animes/VF/",
+            "https://cinefries.xyz/movies/",
+            "https://cinefries.xyz/series/"
+        ];
+
+        // ----------------------------------------------------------------------
+        // SÉCURITÉ DU LECTEUR VIDÉO (Anti-Clic Droit)
+        // ----------------------------------------------------------------------
+        videoPlayer.addEventListener('contextmenu', (event) => {
+            // Empêche l'affichage du menu contextuel (clic droit) sur le lecteur vidéo.
+            event.preventDefault();
+            console.log("Accès au menu contextuel (clic droit) du lecteur vidéo interdit.");
+        });
+
+
+        // ----------------------------------------------------------------------
+        // FONCTION UTILITAIRE POUR LES MESSAGES & CHARGEMENT
+        // ----------------------------------------------------------------------
+
+        /** Affiche ou masque l'indicateur de chargement. */
+        function setLoading(isLoading) {
+            loadingIndicator.style.display = isLoading ? 'block' : 'none';
+        }
+
+        /** Affiche un message stylé. */
+        function showMessage(message, type = 'success') {
+            messageBox.textContent = message;
+            messageBox.className = 'message-box message-' + type;
+            messageBox.style.display = 'block';
+            
+            // Animation d'apparition
+            setTimeout(() => {
+                messageBox.style.opacity = '1';
+            }, 50);
+
+            // Cacher le message après 5 secondes
+            setTimeout(() => {
+                messageBox.style.opacity = '0';
+                setTimeout(() => messageBox.style.display = 'none', 500);
+            }, 5000);
+        }
+
+        // ----------------------------------------------------------------------
+        // GESTION DU BOUTON EFFACER (X)
+        // ----------------------------------------------------------------------
+
+        /** Fonction logique pour effacer l'input et cacher le bouton. */
+        function clearInputAndHideButton() {
+            searchInput.value = '';
+            // Mise à jour de l'état visuel du bouton
+            clearSearchButton.style.opacity = '0';
+            clearSearchButton.style.pointerEvents = 'none';
+        }
+
+        /** Gère l'événement de clic sur le bouton X */
+        function clearSearchInput(event, source) {
+            if (event) event.preventDefault();
+            
+            if (searchInput.value.length > 0) {
+                clearInputAndHideButton();
+                searchInput.focus();
+                showMessage(`[SHADOW] Contenu de la barre effacé. (${source})`, 'liquid-red');
+            }
+        }
+
+        /** Gère l'affichage/masquage du bouton X lors de la saisie */
+        searchInput.addEventListener('input', () => {
+            if (searchInput.value.length > 0) {
+                clearSearchButton.style.opacity = '1';
+                clearSearchButton.style.pointerEvents = 'auto';
+            } else {
+                clearSearchButton.style.opacity = '0';
+                clearSearchButton.style.pointerEvents = 'none';
+            }
+        });
+
+
+        // ----------------------------------------------------------------------
+        // LOGIQUE DE RECHERCHE ET LECTURE VIDÉO
+        // ----------------------------------------------------------------------
+        async function searchAndPlayVideo(event) {
+            event.preventDefault();
+            const query = searchInput.value.trim();
+            if (!query) {
+                 showMessage(`[ALERTE] Veuillez entrer un lien ou un chemin relatif.`, 'liquid-error');
+                 return;
+            }
+
+            // Masquer le lecteur et les messages précédents
+            videoPlayerContainer.style.display = 'none';
+            messageBox.style.opacity = '0';
+            setLoading(true); // Démarrer le chargement
+
+            // 1. Vérification si c'est un lien ABSOLU complet
+            const estUrlAbsolue = query.startsWith('http://') || query.startsWith('https://');
+            let videoUrlToLoad = estUrlAbsolue ? query : null;
+
+            if (estUrlAbsolue) {
+                showMessage(`[SHADOW] Lien absolu détecté. Tentative de décryptage...`, 'liquid-blue');
+            } else {
+                showMessage(`[SHADOW] Tentative de connexion aux domaines secrets (${DOMAINES_SECRETS.length} cycles)...`, 'liquid-blue');
+            }
+
+            // 2. Si c'est un chemin RELATIF, tester les domaines séquentiellement
+            if (!estUrlAbsolue) {
+                // Fonction pour tester si une URL est valide
+                const checkUrl = async (url) => {
+                    try {
+                        // Utilisation de HEAD pour vérifier l'existence sans télécharger tout le fichier
+                        const response = await fetch(url, { method: 'HEAD', mode: 'cors' });
+                        // Status 200 (OK) ou 206 (Partial Content)
+                        if (response.ok || response.status === 206) {
+                            return url; 
+                        }
+                    } catch (error) {
+                        console.warn(`[SHADOW] Échec de la vérification HEAD pour ${url}:`, error);
+                    }
+                    return null; 
+                };
+
+                for (const base of DOMAINES_SECRETS) {
+                    const fullUrl = base + query;
+                    const validUrl = await checkUrl(fullUrl);
+                    if (validUrl) {
+                        videoUrlToLoad = validUrl;
+                        break; 
+                    }
+                }
+            }
+
+            setLoading(false); // Arrêter le chargement
+
+            // 3. Charger et lire la vidéo
+            if (videoUrlToLoad) {
+                videoPlayer.src = videoUrlToLoad;
+                videoPlayer.load();
+
+                // Gestionnaire pour le succès de la lecture
+                videoPlayer.onloadedmetadata = () => {
+                    videoPlayerContainer.style.display = 'block';
+                    videoPlayer.play();
+                    showMessage(`[SHADOW] Connexion établie. Lancement du miroir liquide...`, 'liquid-success');
+                    setTimeout(() => messageBox.style.opacity = '0', 2000); // Message plus rapide en cas de succès
+                };
+
+                // Gestionnaire pour l'échec de la lecture 
+                videoPlayer.onerror = () => {
+                    videoPlayerContainer.style.display = 'none';
+                    showMessage(`[ALERTE ROUGE] Fichier non lisible ou accès bloqué (Erreur CORS/Format). Accès refusé au miroir liquide.`, 'liquid-error');
+                    videoPlayer.removeAttribute('src'); // Nettoyer la source
+                };
+
+            } else {
+                // 4. Aucun lien trouvé
+                videoPlayerContainer.style.display = 'none';
+                videoPlayer.removeAttribute('src');
+                showMessage(`[AUCUN ACTIF] Tentative échouée sur tous les domaines. Clé d'accès vidéo introuvable.`, 'liquid-error');
+            }
+        }
+        
+        // -----------------------------------------------------
+        // GESTION DES ANIMATIONS UI (Parallaxe 3D) - Fluidité Améliorée
+        // -----------------------------------------------------
+
+        // Événement pour l'effet de pulsation 3D au clic/focus
+        searchInput.addEventListener('focus', () => {
+            // Ombre portée plus intense au focus pour l'effet premium
+            container.style.boxShadow = '0 0 100px 0 rgba(28, 101, 255, 0.8), 0 0 80px 0 rgba(255, 71, 105, 0.6)';
+            container.style.transform = 'perspective(1000px) scale(1.005)';
+        });
+
+        searchInput.addEventListener('blur', () => {
+             // Réinitialisation après un petit délai pour une transition plus douce
+            setTimeout(() => {
+                container.style.boxShadow = '0 8px 32px 0 rgba(0, 0, 0, 0.3)';
+                container.style.transform = 'perspective(1000px) scale(1)';
+            }, 300);
+        });
+
+        // GESTION DU MOUVEMENT DE LA SOURIS (Effet Parallaxe LÉGER)
+        const sensitivity = 5; 
+
+        document.addEventListener('mousemove', (e) => {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const diffX = e.clientX - centerX;
+            const diffY = e.clientY - centerY;
+            const tiltX = (diffY / centerY) * sensitivity * -1;
+            const tiltY = (diffX / centerX) * sensitivity;
+
+            container.style.transition = 'none'; // Désactiver la transition pour le mouvement
+            // Léger scale up au mouvement pour l'effet "hover/premium"
+            container.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.01)`; 
+        });
+
+        document.addEventListener('mouseleave', () => {
+            // Transition plus longue et plus douce pour un effet "liquide" au retour (cubic-bezier ajusté)
+            container.style.transition = 'transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.3s ease'; 
+            container.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+        });
+
+
+        // -----------------------------------------------------
+        // GESTION DES RACCOURCIS CLAVIER (KEYBOARD SHORTCUTS)
+        // -----------------------------------------------------
+
+        document.addEventListener('keydown', handleKeyboardShortcuts);
+
+        function handleKeyboardShortcuts(event) {
+            const estInputFocus = document.activeElement === searchInput;
+            const estLecteurVisible = videoPlayerContainer.style.display === 'block';
+
+            // Raccourcis du lecteur (Prioritaires si lecteur visible et pas de focus input)
+            if (estLecteurVisible && !estInputFocus) {
+                
+                switch (event.key) {
+                    case ' ': // ESPACE : Lecture / Pause
+                        event.preventDefault(); 
+                        if (videoPlayer.paused) {
+                            videoPlayer.play();
+                            showMessage(`[LECTEUR] Lecture. (Espace)`, 'liquid-success');
+                        } else {
+                            videoPlayer.pause();
+                            showMessage(`[LECTEUR] Pause. (Espace)`, 'liquid-blue');
+                        }
+                        break;
+
+                    case 'f': // F : Plein Écran
+                    case 'F':
+                        event.preventDefault();
+                        if (document.fullscreenElement) {
+                            document.exitFullscreen();
+                            showMessage(`[LECTEUR] Sortie du mode plein écran. (F)`, 'liquid-blue');
+                        } else {
+                            // Bug Fix: Utiliser videoPlayerContainer pour encapsuler tout le lecteur en plein écran
+                            videoPlayerContainer.requestFullscreen().catch(err => {
+                                showMessage(`[LECTEUR] Erreur Plein Écran: ${err.message}`, 'liquid-error');
+                            });
+                            showMessage(`[LECTEUR] Passage en mode plein écran. (F)`, 'liquid-blue');
+                        }
+                        break;
+                    
+                    case 'Escape': // ÉCHAP : Sortie du Plein Écran
+                        // Le navigateur gère la sortie, on affiche juste le message
+                        if (document.fullscreenElement) {
+                            showMessage(`[LECTEUR] Sortie du mode plein écran. (Échap)`, 'liquid-blue');
+                        }
+                        break;
+
+                    case 'x': // X : Ferme le lecteur
+                    case 'X':
+                        event.preventDefault();
+                        videoPlayer.pause();
+                        videoPlayer.removeAttribute('src');
+                        videoPlayerContainer.style.display = 'none';
+                        showMessage(`[LECTEUR] Lecteur fermé. (X)`, 'liquid-red');
+                        break;
+
+                    case 'ArrowRight': // FLÈCHE DROITE : Avance 10s
+                        event.preventDefault();
+                        videoPlayer.currentTime = Math.min(videoPlayer.currentTime + 10, videoPlayer.duration || Infinity); // Bug Fix: S'assurer de ne pas dépasser la fin
+                        showMessage(`[LECTEUR] Avance rapide (+10s). (→)`, 'liquid-blue');
+                        break;
+
+                    case 'ArrowLeft': // FLÈCHE GAUCHE : Recule 10s
+                        event.preventDefault();
+                        videoPlayer.currentTime = Math.max(videoPlayer.currentTime - 10, 0); // Bug Fix: S'assurer de ne pas aller en négatif
+                        showMessage(`[LECTEUR] Retour rapide (-10s). (←)`, 'liquid-blue');
+                        break;
+                }
+            } 
+            
+            // Raccourcis de la barre de recherche (si le lecteur n'est PAS visible ou si l'input a le focus)
+            else { 
+                 switch (event.key) {
+                    case ' ': // ESPACE : Focus sur la barre de recherche
+                        if (!estInputFocus) {
+                            event.preventDefault(); 
+                            searchInput.focus();
+                            showMessage(`[SHADOW] Focus sur la barre de recherche. (Espace)`, 'liquid-blue');
+                        }
+                        break;
+
+                    case 'Enter': // ENTER : Recherche (si focus sur l'input, le formulaire soumet)
+                         // Comportement géré par le formulaire
+                        break;
+                        
+                    case 'x': // X : Efface le contenu de la barre de recherche
+                    case 'X':
+                        if (estInputFocus && searchInput.value.length > 0) {
+                            event.preventDefault();
+                            clearInputAndHideButton();
+                            showMessage(`[SHADOW] Contenu de la barre effacé. (X)`, 'liquid-red');
+                        }
+                        break;
+                }
+            }
+        }
+
+        // Initialisation: S'assurer que le bouton X est masqué au chargement
+        window.onload = () => {
+             // La fonction 'input' est déclenchée pour s'assurer de l'état initial
+             searchInput.dispatchEvent(new Event('input')); 
+        }
+
+    </script>
+</body>
+</html>
